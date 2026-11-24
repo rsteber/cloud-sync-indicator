@@ -52,6 +52,10 @@ const RE_FILE_OP = new RegExp([
 const RE_AUTH = /AADSTS\d+|invalid_grant|authori[sz]e this application|re-?authenticat|refresh[_ ]token.*(invalid|expired|missing)/i;
 const RE_OFFLINE = /Cannot connect to (the )?Microsoft OneDrive|Unable to (reach|access) (the )?Microsoft OneDrive|network connection.*(not |un)available|Internet connectivity.*(lost|unavailable|interrupted)/i;
 const RE_ONLINE = /Successfully reached (the )?Microsoft OneDrive|Internet connectivity.*restored/i;
+// Data exchanged with OneDrive also proves the connection: after standby the client may upload
+// for a long time before it completes a sync (finished transfers end in "... done", progress
+// lines count up from 0 %).
+const RE_TRANSFER = /\.\.\. ?done$|^Successfully created the remote directory |^(Up|Down)loading: .* [1-9]\d*%/;
 // The client refuses to delete more than classify_as_big_delete items online (default 1000)
 // and exits with status 1 – systemd then restarts it again and again.
 const RE_BIG_DELETE = /attempt to remove a large volume of data/i;
@@ -1003,7 +1007,7 @@ class Account {
             this.authError = true;
         if (RE_OFFLINE.test(msg))
             this.offline = true;
-        else if (RE_ONLINE.test(msg))
+        else if (RE_ONLINE.test(msg) || RE_TRANSFER.test(msg))
             this.offline = false;
 
         // Both lists are kept, so that switching the setting takes effect immediately.
