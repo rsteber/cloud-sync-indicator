@@ -74,6 +74,11 @@ const RE_ROUTINE = new RegExp([
 // Exit status of the client when a resync is required: 126 up to 2.5.11, 78 from 2.5.12.
 const RESYNC_EXIT = [126, 78];
 
+// How often the free space is queried, and how old it may be when the menu opens.
+const QUOTA_INTERVAL = 60 * 60 * 1000;
+const QUOTA_STALE = 15 * 60 * 1000;
+const QUOTA_TIMEOUT = 60 * 1000;
+
 // One-off runs of the client next to the service, each as a transient systemd unit.
 const JOBS = {
     resync: {
@@ -254,6 +259,16 @@ function formatTime(dt) {
 // Replaces each %s in turn, so translations can still reorder the surrounding text.
 function fmt(template, ...args) {
     return template.replace(/%s/g, () => String(args.shift() ?? ''));
+}
+
+// Binary units with the names OneDrive itself uses (1 TB = 1024 GB).
+function formatBytes(bytes) {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    let value = bytes;
+    let i = 0;
+    for (; value >= 1024 && i < units.length - 1; i++)
+        value /= 1024;
+    return `${value.toLocaleString(undefined, {maximumFractionDigits: value < 100 ? 1 : 0})} ${units[i]}`;
 }
 
 function lastLines(text, n = 3) {
@@ -740,6 +755,8 @@ class Account {
         this.auth = null;
         this.authHint = null;
         this.stateKey = null;
+        this.quota = null;        // {remaining, total, state, time}
+        this._quotaRunning = false;
         this.resetJournalState();
 
         this._unitPath = null;
@@ -761,6 +778,8 @@ class Account {
     start() {
         this._watchConfDir();
         this._initDBus().catch(e => this._dbusFailed(e));
+        // Not at once: the shell is still starting up.
+        this._timers.schedule('quota', 10000, () => this.refreshQuota());
     }
 
     _changed() {
@@ -1024,6 +1043,66 @@ class Account {
         list.push(entry);
         if (list.length > this._indicator.logMax)
             list.shift();
+    }
+
+    // --- Free space --------------------------------------------------------
+
+    // The client logs the free space only with --verbose. --display-quota asks OneDrive
+    // without syncing and also works while the service is running.
+    async refreshQuota() {
+        this._timers.schedule('quota', QUOTA_INTERVAL, () => this.refreshQuota());
+        // Without a token the client would wait for a sign-in; not during a resync either.
+        if (this._quotaRunning || !this.hasToken || this.auth || this.job)
+            return;
+        this._quotaRunning = true;
+        let proc = null;
+        try {
+            proc = Gio.Subprocess.new(
+                ['onedrive', '--display-quota', '--disable-notifications', ...this.clientArgs],
+                Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE |
+                Gio.SubprocessFlags.STDERR_MERGE);
+            this._timers.schedule('quota-timeout', QUOTA_TIMEOUT, () => proc.force_exit());
+            // An empty, closed stdin: the client must never wait for input.
+            const [out] = await proc.communicate_utf8_async('', this._cancellable);
+            const bytes = label =>
+                Number(out?.match(new RegExp(`^\\s*${label}:.*\\((\\d+) bytes\\)`, 'm'))?.[1]);
+            const remaining = bytes('Remaining');
+            const total = bytes('Total');
+            // Offline or not available for this drive: keep the last known value.
+            if (proc.get_successful() && Number.isFinite(remaining) && total > 0) {
+                this.quota = {
+                    remaining,
+                    total,
+                    state: out.match(/^\s*State:\s*(\w+)/m)?.[1] ?? 'normal',
+                    time: GLib.get_monotonic_time(),
+                };
+                this._changed();
+            }
+        } catch (e) {
+            if (this._cancellable.is_cancelled())
+                proc?.force_exit();
+            else if (!e.matches?.(GLib.SpawnError, GLib.SpawnError.NOENT))
+                logError(e, `cloud-sync-indicator: querying free space (${this.unit})`);
+        } finally {
+            this._timers.unschedule('quota-timeout');
+            this._quotaRunning = false;
+        }
+    }
+
+    // When the menu opens: the value may be outdated after large transfers.
+    refreshQuotaIfStale() {
+        if (!this.quota || GLib.get_monotonic_time() - this.quota.time > QUOTA_STALE * 1000)
+            this.refreshQuota();
+    }
+
+    quotaText() {
+        const q = this.quota;
+        if (!q || !this.hasToken)
+            return null;
+        if (q.state === 'exceeded')
+            return _('Storage full');
+        return fmt(q.state === 'normal' ? _('%s of %s free') : _('Storage almost full: %s of %s free'),
+            formatBytes(q.remaining), formatBytes(q.total));
     }
 
     // --- Config directory --------------------------------------------------
@@ -1551,6 +1630,9 @@ class AccountView {
             details.push(hint);
         if (account.lastSync)
             details.push(fmt(_('Last sync: %s'), formatTime(account.lastSync)));
+        const quota = account.quotaText();
+        if (quota)
+            details.push(quota);
         if (account.lastActivity) {
             const {symbol, text} = compactMessage(account.lastActivity.msg);
             details.push(`${formatTime(account.lastActivity.time)}  ${symbol ? `${symbol} ` : ''}${text}`);
@@ -1823,8 +1905,11 @@ class SyncIndicator extends PanelMenu.Button {
         this._logMenu.menu.addMenuItem(this._logSection);
 
         this._menuOpenId = this.menu.connect('open-state-changed', (_menu, open) => {
-            if (open)
-                this._fillLog();
+            if (!open)
+                return;
+            this._fillLog();
+            for (const account of this._accounts)
+                account.refreshQuotaIfStale();
         });
         this._fillLog();
     }

@@ -14,6 +14,9 @@ running as a systemd user service (`onedrive.service`).
 - **Menu:** open the OneDrive folder, edit the configuration, pause/start, restart,
   recent file changes (uploads, downloads, deletions and moves; number configurable, 1–30;
   can be switched to all client messages), the full log of the last 24 hours in a terminal.
+- **Free space** per account, with a warning when OneDrive reports the storage as almost
+  full. Queried with `onedrive --display-quota` (no sync) once an hour and when the menu
+  opens and the value is older than 15 minutes.
 - **Sign-in:** a dedicated sign-in window (WebKitGTK) that passes the response address of the
   Microsoft sign-in to the client by itself. Fallback: sign in using the browser and take the
   response address from the clipboard.
@@ -50,7 +53,8 @@ running as a systemd user service (`onedrive.service`).
   form; the extension stores it in its settings (`login-names`) and shows it as the
   account's name in the menu. The password is never read.
 - No telemetry. The extension itself does not access the network; only the sign-in window
-  loads the Microsoft sign-in page.
+  loads the Microsoft sign-in page, and the client is asked for the free space
+  (`onedrive --display-quota`).
 
 ## Several accounts
 

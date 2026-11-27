@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: cloud-sync-indicator\n"
 "Report-Msgid-Bugs-To: https://github.com/rsteber/cloud-sync-indicator/"
 "issues\n"
-"POT-Creation-Date: 2026-11-20 17:06+0100\n"
+"POT-Creation-Date: 2026-11-27 16:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,358 +18,372 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:78
+#: extension.js:87
 msgid "Resync finished, OneDrive is running again."
 msgstr ""
 
-#: extension.js:79
+#: extension.js:88
 msgid "Resync failed – see “Full Log in Terminal”."
 msgstr ""
 
-#: extension.js:84
+#: extension.js:93
 msgid "Items deleted online, OneDrive is running again."
 msgstr ""
 
-#: extension.js:85
+#: extension.js:94
 msgid "Deleting online failed – see “Full Log in Terminal”."
 msgstr ""
 
-#: extension.js:90
+#: extension.js:99
 msgid "Up to date"
 msgstr ""
 
-#: extension.js:91
+#: extension.js:100
 msgid "Syncing …"
 msgstr ""
 
-#: extension.js:92
+#: extension.js:101
 msgid "Resync running …"
 msgstr ""
 
-#: extension.js:93
+#: extension.js:102
 msgid "Deleting online …"
 msgstr ""
 
-#: extension.js:94
+#: extension.js:103
 msgid "Starting …"
 msgstr ""
 
-#: extension.js:95
+#: extension.js:104
 msgid "Stopping …"
 msgstr ""
 
-#: extension.js:96
+#: extension.js:105
 msgid "Paused"
 msgstr ""
 
-#: extension.js:97
+#: extension.js:106
 msgid "No connection to OneDrive"
 msgstr ""
 
-#: extension.js:98
+#: extension.js:107
 msgid "Sign-in required"
 msgstr ""
 
-#: extension.js:99
+#: extension.js:108
 msgid "Resync required"
 msgstr ""
 
-#: extension.js:100
+#: extension.js:109
 msgid "Large deletion stopped"
 msgstr ""
 
-#: extension.js:101
+#: extension.js:110
 msgid "Error"
 msgstr ""
 
-#: extension.js:102
+#: extension.js:111
 msgid "Status unknown"
 msgstr ""
 
 #. Translators: strftime formats for times today and on other days
-#: extension.js:247
+#: extension.js:256
 msgid "%H:%M"
 msgstr ""
 
-#: extension.js:247
+#: extension.js:256
 msgid "%b %d, %H:%M"
 msgstr ""
 
-#: extension.js:286
+#: extension.js:305
 msgid "Continue"
 msgstr ""
 
-#: extension.js:296 extension.js:350 extension.js:527
+#: extension.js:315 extension.js:369 extension.js:546
 msgid "Cancel"
 msgstr ""
 
-#: extension.js:319
+#: extension.js:338
 msgid "Add OneDrive Account"
 msgstr ""
 
-#: extension.js:320
+#: extension.js:339
 msgid ""
 "The account gets a folder of its own. It is synchronized while you are "
 "logged in and the extension is enabled. After “Add”, the sign-in window "
 "opens."
 msgstr ""
 
-#: extension.js:324
+#: extension.js:343
 msgid "Name"
 msgstr ""
 
-#: extension.js:324
+#: extension.js:343
 msgid "e.g. Private"
 msgstr ""
 
-#: extension.js:325
+#: extension.js:344
 msgid "Folder"
 msgstr ""
 
-#: extension.js:351
+#: extension.js:370
 msgid "Add"
 msgstr ""
 
-#: extension.js:413 extension.js:921 extension.js:1265
+#: extension.js:432 extension.js:944 extension.js:1351
 msgid "The “onedrive” client is not installed."
 msgstr ""
 
-#: extension.js:418
+#: extension.js:437
 msgid "Stopping OneDrive …"
 msgstr ""
 
-#: extension.js:427
+#: extension.js:446
 msgid "Requesting sign-in address …"
 msgstr ""
 
-#: extension.js:439
+#: extension.js:458
 #, javascript-format
 msgid "The client exited early: %s"
 msgstr ""
 
-#: extension.js:441
+#: extension.js:460
 msgid "The client did not provide a sign-in address."
 msgstr ""
 
-#: extension.js:447
+#: extension.js:466
 msgid "Unexpected content in the sign-in address file."
 msgstr ""
 
-#: extension.js:479
+#: extension.js:498
 #, javascript-format
 msgid "The sign-in window could not be started (%s)."
 msgstr ""
 
-#: extension.js:483
+#: extension.js:502
 msgid "Sign in using the sign-in window"
 msgstr ""
 
-#: extension.js:497
+#: extension.js:516
 msgid "Microsoft rejected the sign-in."
 msgstr ""
 
-#: extension.js:500
+#: extension.js:519
 msgid "Sign-in window closed."
 msgstr ""
 
-#: extension.js:504
+#: extension.js:523
 msgid ""
 "The sign-in window could not be started (is WebKitGTK 6.0 for GJS "
 "installed?)."
 msgstr ""
 
-#: extension.js:520
+#: extension.js:539
 msgid "Copy the response address from the browser"
 msgstr ""
 
-#: extension.js:521
+#: extension.js:540
 #, javascript-format
 msgid "%s Sign in using the browser"
 msgstr ""
 
-#: extension.js:522
+#: extension.js:541
 msgid ""
 "After signing in, copy the address of the blank page (…/nativeclient?code=…) "
 "– if the page redirects, it is in the browser history – then choose “Sign in "
 "from clipboard” (also in the indicator menu)."
 msgstr ""
 
-#: extension.js:526 extension.js:1503
+#: extension.js:545 extension.js:1589
 msgid "Sign in from clipboard"
 msgstr ""
 
-#: extension.js:537
+#: extension.js:556
 msgid "The clipboard does not contain a response address with “code=”."
 msgstr ""
 
-#: extension.js:549
+#: extension.js:568
 msgid "Completing sign-in …"
 msgstr ""
 
-#: extension.js:556
+#: extension.js:575
 msgid "Timed out while completing sign-in."
 msgstr ""
 
-#: extension.js:560
+#: extension.js:579
 msgid "No sign-in token was saved."
 msgstr ""
 
-#: extension.js:562
+#: extension.js:581
 msgid "Signed in. Restarting OneDrive."
 msgstr ""
 
-#: extension.js:586
+#: extension.js:605
 msgid "OneDrive: sign-in failed"
 msgstr ""
 
-#: extension.js:594
+#: extension.js:613
 msgid "Sign-in cancelled."
 msgstr ""
 
-#: extension.js:895
+#: extension.js:918
 msgid "OneDrive could not be stopped."
 msgstr ""
 
-#: extension.js:934 extension.js:1281
+#: extension.js:957 extension.js:1367
 msgid "systemd-run failed."
 msgstr ""
 
-#: extension.js:1059
+#: extension.js:1103
+msgid "Storage full"
+msgstr ""
+
+#: extension.js:1104
+#, javascript-format
+msgid "%s of %s free"
+msgstr ""
+
+#: extension.js:1104
+#, javascript-format
+msgid "Storage almost full: %s of %s free"
+msgstr ""
+
+#: extension.js:1145
 msgid "OneDrive configuration changed"
 msgstr ""
 
-#: extension.js:1060
+#: extension.js:1146
 msgid ""
 "The change takes effect after the client restarts. The client then usually "
 "requires a resync."
 msgstr ""
 
-#: extension.js:1063
+#: extension.js:1149
 msgid "Restart Now"
 msgstr ""
 
-#: extension.js:1072 extension.js:1834
+#: extension.js:1158 extension.js:1926
 msgid "systemd service not reachable"
 msgstr ""
 
-#: extension.js:1075
+#: extension.js:1161
 #, javascript-format
 msgid "%s is not installed"
 msgstr ""
 
-#: extension.js:1077
+#: extension.js:1163
 msgid "Signing in …"
 msgstr ""
 
-#: extension.js:1079
+#: extension.js:1165
 msgid "Rebuilding the local database – this may take a while"
 msgstr ""
 
-#: extension.js:1083
+#: extension.js:1169
 msgid "Sign in again via “Sign In”"
 msgstr ""
 
-#: extension.js:1091
+#: extension.js:1177
 msgid "The client keeps retrying"
 msgstr ""
 
-#: extension.js:1095
+#: extension.js:1181
 #, javascript-format
 msgid "Restarting repeatedly (%s×) – see “Full Log in Terminal”"
 msgstr ""
 
-#: extension.js:1101
+#: extension.js:1187
 msgid "Use “Resync” – or run in a terminal: onedrive --sync --resync"
 msgstr ""
 
-#: extension.js:1105
+#: extension.js:1191
 #, javascript-format
 msgid "Exited with status %s (%s)"
 msgstr ""
 
-#: extension.js:1139
+#: extension.js:1225
 msgid "Sign In to OneDrive Again"
 msgstr ""
 
-#: extension.js:1139 auth-window.js:62
+#: extension.js:1225 auth-window.js:62
 msgid "Sign In to OneDrive"
 msgstr ""
 
-#: extension.js:1141
+#: extension.js:1227
 msgid "OneDrive will be stopped briefly."
 msgstr ""
 
-#: extension.js:1142
+#: extension.js:1228
 msgid "The current sign-in will be discarded."
 msgstr ""
 
-#: extension.js:1143
+#: extension.js:1229
 msgid ""
 "After “Continue”, a separate sign-in window with the Microsoft sign-in "
 "opens. It closes by itself once you have signed in."
 msgstr ""
 
-#: extension.js:1165
+#: extension.js:1251
 #, javascript-format
 msgid "Remove the Account “%s”"
 msgstr ""
 
-#: extension.js:1166
+#: extension.js:1252
 msgid ""
 "The account is stopped and removed from the menu. Its folder and the files "
 "in it are kept."
 msgstr ""
 
-#: extension.js:1168
+#: extension.js:1254
 msgid "Remove"
 msgstr ""
 
-#: extension.js:1169
+#: extension.js:1255
 msgid "Also delete the sign-in and the local sync database"
 msgstr ""
 
-#: extension.js:1217
+#: extension.js:1303
 msgid "Resync OneDrive"
 msgstr ""
 
-#: extension.js:1219
+#: extension.js:1305
 msgid ""
 "The client requires a resync. The local sync database is discarded and "
 "rebuilt, and all files online and locally are compared again. Depending on "
 "the amount of data, this may take a while."
 msgstr ""
 
-#: extension.js:1222
+#: extension.js:1308
 msgid ""
 "No files are deleted. If a file differs locally and online, the client keeps "
 "both versions (the local one as a backup copy)."
 msgstr ""
 
-#: extension.js:1224
+#: extension.js:1310
 msgid ""
 "The resync runs independently of the shell as a separate systemd unit; "
 "afterwards OneDrive continues as usual."
 msgstr ""
 
-#: extension.js:1227
+#: extension.js:1313
 msgid "Start Resync"
 msgstr ""
 
-#: extension.js:1237
+#: extension.js:1323
 #, javascript-format
 msgid "%s items missing locally, e.g. “%s”"
 msgstr ""
 
-#: extension.js:1238
+#: extension.js:1324
 #, javascript-format
 msgid "%s items missing locally"
 msgstr ""
 
-#: extension.js:1244
+#: extension.js:1330
 msgid "Delete on OneDrive Too?"
 msgstr ""
 
-#: extension.js:1246
+#: extension.js:1332
 #, javascript-format
 msgid ""
 "%s. Because so many deletions can also be a mistake – for example a moved "
@@ -377,124 +391,124 @@ msgid ""
 "online. Nothing has been deleted online yet."
 msgstr ""
 
-#: extension.js:1250
+#: extension.js:1336
 msgid ""
 "If you deleted or moved them on purpose, the client now deletes them on "
 "OneDrive as well. Deleted items stay in the OneDrive recycle bin for a while."
 msgstr ""
 
-#: extension.js:1252
+#: extension.js:1338
 msgid "If not, put the files back into the OneDrive folder and choose “Start”."
 msgstr ""
 
-#: extension.js:1254
+#: extension.js:1340
 msgid "Delete Online"
 msgstr ""
 
-#: extension.js:1268
+#: extension.js:1354
 msgid "OneDrive is running – resync only when the client asks for it."
 msgstr ""
 
-#: extension.js:1269
+#: extension.js:1355
 msgid "OneDrive is running – pause it first."
 msgstr ""
 
-#: extension.js:1492
+#: extension.js:1578
 msgid "Open OneDrive Folder"
 msgstr ""
 
-#: extension.js:1493
+#: extension.js:1579
 msgid "Edit Configuration"
 msgstr ""
 
-#: extension.js:1497
+#: extension.js:1583
 msgid "Resync"
 msgstr ""
 
-#: extension.js:1499
+#: extension.js:1585
 msgid "Delete Online Too"
 msgstr ""
 
-#: extension.js:1501
+#: extension.js:1587
 msgid "Restart"
 msgstr ""
 
-#: extension.js:1508 extension.js:1515
+#: extension.js:1594 extension.js:1601
 msgid "Remove Account"
 msgstr ""
 
-#: extension.js:1518
+#: extension.js:1604
 msgid "Set up outside the extension – remove it with systemctl"
 msgstr ""
 
-#: extension.js:1536 extension.js:1832
+#: extension.js:1622 extension.js:1924
 #, javascript-format
 msgid "OneDrive: %s"
 msgstr ""
 
-#: extension.js:1546
+#: extension.js:1632
 #, javascript-format
 msgid "Last sync: %s"
 msgstr ""
 
-#: extension.js:1556
+#: extension.js:1645
 msgid "Pause"
 msgstr ""
 
-#: extension.js:1556
+#: extension.js:1645
 msgid "Start"
 msgstr ""
 
-#: extension.js:1563
+#: extension.js:1652
 msgid "Cancel Sign-in"
 msgstr ""
 
-#: extension.js:1564
+#: extension.js:1653
 msgid "Sign In Again"
 msgstr ""
 
-#: extension.js:1564
+#: extension.js:1653
 msgid "Sign In"
 msgstr ""
 
-#: extension.js:1691
+#: extension.js:1780
 msgid "Enter a name for the account."
 msgstr ""
 
-#: extension.js:1693
+#: extension.js:1782
 msgid "Enter the folder as a full path, e.g. ~/OneDrive-Private."
 msgstr ""
 
-#: extension.js:1697
+#: extension.js:1786
 msgid "Choose a folder of its own for the account."
 msgstr ""
 
-#: extension.js:1700
+#: extension.js:1789
 #, javascript-format
 msgid "The folder overlaps with the folder of “%s”."
 msgstr ""
 
-#: extension.js:1809
+#: extension.js:1898
 msgid "Add Account"
 msgstr ""
 
-#: extension.js:1813
+#: extension.js:1902
 msgid "Full Log in Terminal (24 h)"
 msgstr ""
 
-#: extension.js:1844
+#: extension.js:1936
 msgid "Recent File Changes"
 msgstr ""
 
-#: extension.js:1844
+#: extension.js:1936
 msgid "Recent Messages"
 msgstr ""
 
-#: extension.js:1848
+#: extension.js:1940
 msgid "(none)"
 msgstr ""
 
-#: extension.js:1866
+#: extension.js:1958
 #, javascript-format
 msgid "No terminal found. Command: %s"
 msgstr ""
