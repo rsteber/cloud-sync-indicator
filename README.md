@@ -11,7 +11,9 @@ running as a systemd user service (`onedrive.service`).
 - **Status in the top bar:** up to date, syncing, paused, offline, sign-in required,
   resync required, error (including repeated restarts). On errors the icon changes color
   and a notification appears.
-- **Menu:** open the OneDrive folder, edit the configuration, pause/start, restart,
+- **Menu:** open the OneDrive folder, open OneDrive on the web (the address the client
+  reports for the synced folder, for work accounts the SharePoint address), edit the
+  configuration, pause/start, restart,
   recent file changes (uploads, downloads, deletions and moves; number configurable, 1–30;
   can be switched to all client messages), the full log of the last 24 hours in a terminal.
 - **Free space** per account, with a warning when OneDrive reports the storage as almost
@@ -54,7 +56,7 @@ running as a systemd user service (`onedrive.service`).
   account's name in the menu. The password is never read.
 - No telemetry. The extension itself does not access the network; only the sign-in window
   loads the Microsoft sign-in page, and the client is asked for the free space
-  (`onedrive --display-quota`).
+  (`onedrive --display-quota`) and for the web address (`onedrive --get-file-link .`).
 
 ## Several accounts
 

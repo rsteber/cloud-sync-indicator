@@ -756,6 +756,7 @@ class Account {
         this.authHint = null;
         this.stateKey = null;
         this.quota = null;        // {remaining, total, state, time}
+        this.webUrl = null;       // OneDrive on the web, from the client
         this._quotaRunning = false;
         this.resetJournalState();
 
@@ -798,6 +799,11 @@ class Account {
 
     openFolder() {
         this.syncDir().then(dir => this._launch(Gio.File.new_for_path(dir).get_uri()));
+    }
+
+    openWeb() {
+        if (this.webUrl)
+            this._launch(this.webUrl);
     }
 
     editConfig() {
@@ -1047,29 +1053,47 @@ class Account {
 
     // --- Free space --------------------------------------------------------
 
+    // Runs a one-off query of the client next to the service; returns its output, or null
+    // when it failed.
+    async _queryClient(args) {
+        let proc = null;
+        try {
+            proc = Gio.Subprocess.new(
+                ['onedrive', ...args, '--disable-notifications', ...this.clientArgs],
+                Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE |
+                Gio.SubprocessFlags.STDERR_MERGE);
+            this._timers.schedule('query-timeout', QUOTA_TIMEOUT, () => proc.force_exit());
+            // An empty, closed stdin: the client must never wait for input.
+            const [out] = await proc.communicate_utf8_async('', this._cancellable);
+            return proc.get_successful() ? out ?? '' : null;
+        } catch (e) {
+            if (this._cancellable.is_cancelled())
+                proc?.force_exit();
+            else if (!e.matches?.(GLib.SpawnError, GLib.SpawnError.NOENT))
+                logError(e, `cloud-sync-indicator: ${args[0]} (${this.unit})`);
+            return null;
+        } finally {
+            this._timers.unschedule('query-timeout');
+        }
+    }
+
     // The client logs the free space only with --verbose. --display-quota asks OneDrive
-    // without syncing and also works while the service is running.
+    // without syncing and also works while the service is running. The web address is
+    // queried along with it, as it changes when another account signs in.
     async refreshQuota() {
         this._timers.schedule('quota', QUOTA_INTERVAL, () => this.refreshQuota());
         // Without a token the client would wait for a sign-in; not during a resync either.
         if (this._quotaRunning || !this.hasToken || this.auth || this.job)
             return;
         this._quotaRunning = true;
-        let proc = null;
         try {
-            proc = Gio.Subprocess.new(
-                ['onedrive', '--display-quota', '--disable-notifications', ...this.clientArgs],
-                Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE |
-                Gio.SubprocessFlags.STDERR_MERGE);
-            this._timers.schedule('quota-timeout', QUOTA_TIMEOUT, () => proc.force_exit());
-            // An empty, closed stdin: the client must never wait for input.
-            const [out] = await proc.communicate_utf8_async('', this._cancellable);
+            const out = await this._queryClient(['--display-quota']);
             const bytes = label =>
                 Number(out?.match(new RegExp(`^\\s*${label}:.*\\((\\d+) bytes\\)`, 'm'))?.[1]);
             const remaining = bytes('Remaining');
             const total = bytes('Total');
             // Offline or not available for this drive: keep the last known value.
-            if (proc.get_successful() && Number.isFinite(remaining) && total > 0) {
+            if (Number.isFinite(remaining) && total > 0) {
                 this.quota = {
                     remaining,
                     total,
@@ -1078,13 +1102,18 @@ class Account {
                 };
                 this._changed();
             }
-        } catch (e) {
             if (this._cancellable.is_cancelled())
-                proc?.force_exit();
-            else if (!e.matches?.(GLib.SpawnError, GLib.SpawnError.NOENT))
-                logError(e, `cloud-sync-indicator: querying free space (${this.unit})`);
+                return;
+            // The web address of the synced root folder ('.'), e.g. the SharePoint address of
+            // a work account – there is no generic address that leads there.
+            const link = await this._queryClient(['--get-file-link', '.']);
+            // For personal accounts the API returns '&' as '&amp;'.
+            const url = link?.match(/^WebURL:\s*(https:\/\/\S+)/m)?.[1].replaceAll('&amp;', '&');
+            if (url && url !== this.webUrl) {
+                this.webUrl = url;
+                this._changed();
+            }
         } finally {
-            this._timers.unschedule('quota-timeout');
             this._quotaRunning = false;
         }
     }
@@ -1576,6 +1605,9 @@ class AccountView {
         }
 
         actions.addAction(_('Open OneDrive Folder'), () => account.openFolder(), 'folder-symbolic');
+        // Only once the client has reported the address (see refreshQuota).
+        this._webItem = actions.addAction(_('Open OneDrive Online'), () => account.openWeb(),
+            'folder-remote-symbolic');
         actions.addAction(_('Edit Configuration'), () => account.editConfig(), 'document-edit-symbolic');
         actions.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._toggleItem = actions.addAction('', () => account.toggleService(),
@@ -1601,7 +1633,7 @@ class AccountView {
             const label = new St.Label({text: _('Remove Account')});
             box.add_child(label);
             box.add_child(new St.Label({
-                text: _('Set up outside the extension – remove it with systemctl'),
+                text: _('Set up outside this extension – remove it with systemctl'),
                 style_class: 'cloud-sync-log-item',
             }));
             item.add_child(box);
@@ -1641,6 +1673,7 @@ class AccountView {
         // A detail line without content only takes up space below a submenu.
         this._detail.visible = this._single || details.length > 0;
 
+        this._webItem.visible = !!account.webUrl;
         const known = !!account.props.active;
         this._toggleItem.label.text = account.running ? _('Pause') : _('Start');
         this._toggleItem.setIcon(account.running ? 'media-playback-pause-symbolic'
